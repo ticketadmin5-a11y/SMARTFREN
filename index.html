@@ -1,0 +1,237 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pendaftaran Event Lari</title>
+
+<style>
+body {
+  margin:0;
+  font-family:sans-serif;
+  background:linear-gradient(135deg,#ff007a,#ff4da6);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+}
+
+.container{
+  background:#fff;
+  width:380px;
+  padding:25px;
+  border-radius:20px;
+}
+
+h1{text-align:center;color:#ff007a;}
+
+.progress{display:flex;margin-bottom:20px;}
+.progress div{
+  flex:1;
+  height:5px;
+  margin:0 3px;
+  background:#ddd;
+  border-radius:5px;
+}
+.progress .active{background:#ffc107;}
+
+.step{display:none;}
+.step.active{display:block;}
+
+input,select,textarea{
+  width:100%;
+  padding:10px;
+  margin-top:5px;
+  border-radius:10px;
+  border:1px solid #ccc;
+  margin-bottom:10px;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:30px;
+  background:#ffc107;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:10px;
+}
+
+.nav-btn{display:flex;gap:10px;}
+.small{font-size:12px;color:#666;}
+
+/* QRIS */
+.qris-box{
+  padding:15px;
+  border:2px dashed #ccc;
+  border-radius:15px;
+  text-align:center;
+  background:#fafafa;
+}
+
+.qris-box img{
+  width:150px;
+  margin-top:10px;
+}
+
+/* LOADING */
+.loading{
+  display:none;
+  text-align:center;
+  font-size:14px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+<h1>Daftar Event</h1>
+
+<div class="progress">
+  <div id="p1" class="active"></div>
+  <div id="p2"></div>
+  <div id="p3"></div>
+</div>
+
+<form id="form">
+
+<!-- STEP 1 -->
+<div class="step active" id="step1">
+  <h3>Data Diri</h3>
+
+  <input type="text" id="nama" placeholder="Nama Lengkap" required>
+  <input type="text" id="nik" placeholder="NIK" required>
+  <input type="text" id="ttl" placeholder="Tempat / Tanggal Lahir" required>
+
+  <select id="jk" required>
+    <option value="">Jenis Kelamin</option>
+    <option>Laki-laki</option>
+    <option>Perempuan</option>
+  </select>
+
+  <input type="email" id="email" placeholder="E-mail" required>
+  <input type="tel" id="wa" placeholder="No. WhatsApp" required>
+  <textarea id="alamat" placeholder="Alamat" required></textarea>
+
+  <button type="button" onclick="nextStep(2)">Next</button>
+</div>
+
+<!-- STEP 2 -->
+<div class="step" id="step2">
+  <h3>Pilih Category</h3>
+
+  <select id="kategori" required>
+    <option value="">Pilih Category</option>
+    <option value="HM">HM Rp.350.000</option>
+    <option value="10K">10K Rp.250.000</option>
+    <option value="5K">5K Rp.150.000</option>
+  </select>
+
+  <h3>Size Jersey</h3>
+  <select id="size" required>
+    <option value="">Pilih Size</option>
+    <option>S</option>
+    <option>M</option>
+    <option>L</option>
+    <option>XS</option>
+    <option>XL</option>
+    <option>XXL</option>
+    <option>3XL</option>
+  </select>
+
+  <div class="nav-btn">
+    <button type="button" onclick="nextStep(1)">Back</button>
+    <button type="button" onclick="nextStep(3)">Next</button>
+  </div>
+</div>
+
+<!-- STEP 3 -->
+<div class="step" id="step3">
+  <h3>Pembayaran</h3>
+
+  <p id="harga">Total: -</p>
+
+  <div class="qris-box">
+    <b>SCAN QRIS TO PAYMENT</b>
+    <br>
+    <img src="qris.png" alt="QRIS">
+  </div>
+
+  <label>Metode Pembayaran</label>
+  <select id="metode">
+    <option>BANK</option>
+    <option>E-Wallet</option>
+  </select>
+
+  <label>Upload Bukti</label>
+  <input type="file">
+
+  <div class="loading" id="loading">Mengirim ke WhatsApp...</div>
+
+  <div class="nav-btn">
+    <button type="button" onclick="nextStep(2)">Back</button>
+    <button type="button" onclick="kirimWA()">DAFTAR SEKARANG</button>
+  </div>
+</div>
+
+</form>
+</div>
+
+<script>
+function nextStep(step){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('step'+step).classList.add('active');
+
+  for(let i=1;i<=3;i++){
+    document.getElementById('p'+i).classList.remove('active');
+  }
+  for(let i=1;i<=step;i++){
+    document.getElementById('p'+i).classList.add('active');
+  }
+
+  // harga
+  let kategori = document.getElementById('kategori').value;
+  let harga = document.getElementById('harga');
+
+  if(step===3){
+    if(kategori==='HM') harga.innerText='Total: Rp350.000';
+    else if(kategori==='10K') harga.innerText='Total: Rp250.000';
+    else if(kategori==='5K') harga.innerText='Total: Rp150.000';
+    else harga.innerText='Pilih kategori dulu';
+  }
+}
+
+function kirimWA(){
+  document.getElementById('loading').style.display='block';
+
+  let data = `
+PENDAFTARAN EVENT LARI
+
+Nama: ${nama.value}
+NIK: ${nik.value}
+TTL: ${ttl.value}
+JK: ${jk.value}
+Email: ${email.value}
+WA: ${wa.value}
+Alamat: ${alamat.value}
+
+Kategori: ${kategori.value}
+Size Jersey: ${size.value}
+Metode: ${metode.value}
+`;
+
+  let url = "https://wa.me/6282379977693?text=" + encodeURIComponent(data);
+
+  setTimeout(()=>{
+    window.open(url,'_blank');
+  },1500);
+}
+</script>
+
+</body>
+</html>
+```
